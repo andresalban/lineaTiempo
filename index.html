@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Línea de Tiempo – Proyecto de Vida</title>
+    <!-- Incluye Tailwind CSS para estilos -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      /* Define la fuente Inter */
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: #f0f4f8; /* Color de fondo suave */
+        color: #333;
+      }
+
+      /* Estilos generales para la línea de tiempo */
+      .timeline-container {
+        position: relative;
+        padding-bottom: 3rem; /* Espacio para el pie de página */
+      }
+
+      /* La línea vertical para móviles (visible solo en pantallas pequeñas) */
+      .timeline-vertical-line {
+        position: absolute;
+        left: 50%; /* Centra la línea */
+        transform: translateX(-50%);
+        width: 4px;
+        background-color: #cbd5e0; /* Color de la línea */
+        height: 100%; /* Cubre toda la altura del contenedor */
+        z-index: 0;
+      }
+
+      /* Estilos para los puntos en la línea vertical (mobile) */
+      .timeline-vertical-line .timeline-point {
+        position: absolute;
+        width: 16px;
+        height: 16px;
+        background-color: #4f46e5; /* Color del punto */
+        border-radius: 50%;
+        border: 2px solid #fff;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 10;
+      }
+      .timeline-vertical-line .timeline-point.start {
+        top: 0;
+      }
+      .timeline-vertical-line .timeline-point.short-term {
+        top: 25%;
+      }
+      .timeline-vertical-line .timeline-point.medium-term {
+        top: 50%;
+      }
+      .timeline-vertical-line .timeline-point.long-term {
+        top: 75%;
+      }
+
+      /* Estilos para las tarjetas en la línea vertical (mobile) */
+      .timeline-card-item-mobile {
+        margin-bottom: 2rem;
+        display: flex; /* Usamos flex para alinear la tarjeta a la derecha del punto */
+        align-items: center; /* Centra el contenido verticalmente */
+      }
+      .timeline-card-item-mobile .card-content {
+        margin-left: 20px; /* Espacio entre el punto y la tarjeta */
+        flex-grow: 1; /* Permite que la tarjeta ocupe el espacio restante */
+      }
+
+      /* AJUSTES PARA LA REPRESENTACIÓN VISUAL EN DESKTOP */
+      @media (min-width: 768px) {
+        .timeline-visual-section {
+          /* Aseguramos suficiente espacio para la línea horizontal y las tarjetas */
+          min-height: 250px; /* Ajusta esto según el contenido de tus tarjetas */
+          position: relative; /* Para que la línea horizontal se posicione dentro de esta sección */
+          padding-top: 20px; /* Espacio superior para la línea y que las tarjetas empiecen abajo */
+        }
+
+        .timeline-vertical-line {
+          display: none; /* Oculta la línea vertical en desktop */
+        }
+
+        /* La línea horizontal para desktop */
+        .timeline-horizontal-line {
+          display: block; /* Muestra la línea horizontal en desktop */
+          position: absolute;
+          top: 50px; /* Posiciona la línea horizontal desde arriba de la sección */
+          left: 0;
+          right: 0;
+          height: 4px;
+          background-color: #cbd5e0; /* Color de la línea */
+          z-index: 0;
+        }
+
+        /* Estilos para los puntos en la línea horizontal (desktop) */
+        .timeline-horizontal-line .timeline-point {
+          position: absolute;
+          width: 16px;
+          height: 16px;
+          background-color: #4f46e5; /* Color del punto */
+          border-radius: 50%;
+          border: 2px solid #fff;
+          top: 50px; /* Alinea los puntos con la línea horizontal */
+          transform: translate(
+            -50%,
+            -50%
+          ); /* Centra el punto vertical y horizontalmente */
+          z-index: 10;
+        }
+        .timeline-horizontal-line .timeline-point.start {
+          left: 0;
+        }
+        .timeline-horizontal-line .timeline-point.short-term {
+          left: 25%;
+        }
+        .timeline-horizontal-line .timeline-point.medium-term {
+          left: 50%;
+        }
+        .timeline-horizontal-line .timeline-point.long-term {
+          left: 75%;
+        }
+
+        /* Contenedor de las tarjetas para desktop */
+        .timeline-cards-desktop {
+          display: flex;
+          justify-content: space-around; /* Distribuye las tarjetas uniformemente */
+          align-items: flex-start; /* Alinea las tarjetas arriba del contenedor flex */
+          width: 100%;
+          position: absolute; /* Posicionamos las tarjetas de forma absoluta */
+          top: 75px; /* Ajusta la distancia de las tarjetas debajo de la línea */
+          left: 0;
+          right: 0;
+          z-index: 1; /* Asegura que las tarjetas estén sobre la línea */
+        }
+
+        .timeline-card-item {
+          width: 23%; /* Ajusta el ancho para que quepan 4 */
+          margin: 0; /* Elimina márgenes extra */
+          position: relative; /* Las tarjetas ya no son absolutas dentro de este contexto */
+          text-align: center; /* Centra el texto dentro de cada tarjeta */
+        }
+      }
+    </style>
+  </head>
+  <body class="antialiased">
+    <div class="container mx-auto p-6 lg:p-12">
+      <header class="text-center mb-12">
+        <h1
+          class="text-4xl font-extrabold text-gray-800 mb-4 rounded-lg bg-white p-4 shadow-lg"
+        >
+          Línea de Tiempo – Proyecto de Vida
+        </h1>
+        <p class="text-lg text-gray-600">
+          Un plan para el futuro, motivado por el crecimiento personal y
+          profesional.
+        </p>
+      </header>
+
+      <!-- Sección de Corto Plazo -->
+      <section class="mb-16">
+        <h2
+          class="text-3xl font-bold text-indigo-700 mb-8 text-center bg-indigo-100 p-3 rounded-lg shadow-md"
+        >
+          Corto plazo (0 – 2 años)
+        </h2>
+        <div class="grid md:grid-cols-3 gap-8">
+          <!-- Meta Académica -->
+          <div
+            class="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300"
+          >
+            <h3
+              class="text-xl font-semibold text-gray-800 mb-3 flex items-center"
+            >
+              <span class="text-purple-600 mr-2">📚</span> Académica
+              (extrínseca)
+            </h3>
+            <p class="text-base text-gray-700 mb-3">
+              Mantener un promedio alto en los estudios para obtener
+              reconocimiento y becas.
+            </p>
+            <p class="text-sm text-gray-500 italic">
+              <span class="font-medium">Fundamento:</span> Motivación extrínseca
+              orientada a recompensas y validación social (Adolescentes
+              gallegos).
+            </p>
+          </div>
+          <!-- Meta Personal -->
+          <div
+            class="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300"
+          >
+            <h3
+              class="text-xl font-semibold text-gray-800 mb-3 flex items-center"
+            >
+              <span class="text-green-600 mr-2">🌱</span> Personal (intrínseca)
+            </h3>
+            <p class="text-base text-gray-700 mb-3">
+              Mejorar hábitos de estudio y organización por satisfacción propia
+              y desarrollo de autonomía.
+            </p>
+            <p class="text-sm text-gray-500 italic">
+              <span class="font-medium">Fundamento:</span> Motivación intrínseca
+              ligada a la autorregulación y la competencia (Tipos de
+              motivación).
+            </p>
+          </div>
+          <!-- Meta Social -->
+          <div
+            class="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300"
+          >
+            <h3
+              class="text-xl font-semibold text-gray-800 mb-3 flex items-center"
+            >
+              <span class="text-yellow-600 mr-2">🤝</span> Social
+            </h3>
+            <p class="text-base text-gray-700 mb-3">
+              Participar en actividades culturales o deportivas que permitan
+              aprender nuevas habilidades.
+            </p>
+            <p class="text-sm text-gray-500 italic">
+              <span class="font-medium">Fundamento:</span> Motivación intrínseca
+              de disfrute y flow (López Caren).
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sección de Mediano Plazo -->
+      <section class="mb-16">
+        <h2
+          class="text-3xl font-bold text-indigo-700 mb-8 text-center bg-indigo-100 p-3 rounded-lg shadow-md"
+        >
+          Mediano plazo (3 – 6 años)
+        </h2>
+        <div class="grid md:grid-cols-3 gap-8">
+          <!-- Meta Académica/Laboral -->
+          <div
+            class="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300"
+          >
+            <h3
+              class="text-xl font-semibold text-gray-800 mb-3 flex items-center"
+            >
+              <span class="text-blue-600 mr-2">🎓</span> Académica/Laboral
+              (extrínseca)
+            </h3>
+            <p class="text-base text-gray-700 mb-3">
+              Obtener un título universitario o técnico con buenas
+              calificaciones para acceder a mejores oportunidades laborales.
+            </p>
+            <p class="text-sm text-gray-500 italic">
+              <span class="font-medium">Fundamento:</span> Motivación extrínseca
+              de logro y reconocimiento (Influencia en la transmisión de
+              conocimiento).
+            </p>
+          </div>
+          <!-- Meta Desarrollo Personal -->
+          <div
+            class="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300"
+          >
+            <h3
+              class="text-xl font-semibold text-gray-800 mb-3 flex items-center"
+            >
+              <span class="text-red-600 mr-2">💡</span> Desarrollo personal
+              (intrínseca)
+            </h3>
+            <p class="text-base text-gray-700 mb-3">
+              Profundizar en un área de interés profesional por placer y
+              curiosidad, no solo por la remuneración.
+            </p>
+            <p class="text-sm text-gray-500 italic">
+              <span class="font-medium">Fundamento:</span> Motivación intrínseca
+              orientada al aprendizaje significativo (Adolescentes gallegos).
+            </p>
+          </div>
+          <!-- Meta Social/Comunitaria -->
+          <div
+            class="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300"
+          >
+            <h3
+              class="text-xl font-semibold text-gray-800 mb-3 flex items-center"
+            >
+              <span class="text-orange-600 mr-2">🌍</span> Social/Comunitaria
+            </h3>
+            <p class="text-base text-gray-700 mb-3">
+              Integrarse en proyectos de voluntariado o investigación para
+              aportar valor a la comunidad.
+            </p>
+            <p class="text-sm text-gray-500 italic">
+              <span class="font-medium">Fundamento:</span> Motivación intrínseca
+              de afiliación y contribución social (López Caren).
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sección de Largo Plazo -->
+      <section class="mb-16">
+        <h2
+          class="text-3xl font-bold text-indigo-700 mb-8 text-center bg-indigo-100 p-3 rounded-lg shadow-md"
+        >
+          Largo plazo (7 años o más)
+        </h2>
+        <div class="grid md:grid-cols-3 gap-8">
+          <!-- Meta Profesional -->
+          <div
+            class="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300"
+          >
+            <h3
+              class="text-xl font-semibold text-gray-800 mb-3 flex items-center"
+            >
+              <span class="text-teal-600 mr-2">📈</span> Profesional
+              (extrínseca)
+            </h3>
+            <p class="text-base text-gray-700 mb-3">
+              Conseguir estabilidad laboral, reconocimiento en el área
+              profesional y una remuneración competitiva.
+            </p>
+            <p class="text-sm text-gray-500 italic">
+              <span class="font-medium">Fundamento:</span> Motivación extrínseca
+              basada en recompensas materiales y prestigio social (Tipos de
+              motivación).
+            </p>
+          </div>
+          <!-- Meta Desarrollo Personal Continuo -->
+          <div
+            class="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300"
+          >
+            <h3
+              class="text-xl font-semibold text-gray-800 mb-3 flex items-center"
+            >
+              <span class="text-indigo-600 mr-2">🧠</span> Desarrollo personal
+              (intrínseca)
+            </h3>
+            <p class="text-base text-gray-700 mb-3">
+              Mantener un aprendizaje continuo para adaptarse a cambios y retos
+              del entorno, buscando satisfacción en el dominio de nuevas
+              competencias.
+            </p>
+            <p class="text-sm text-gray-500 italic">
+              <span class="font-medium">Fundamento:</span> Motivación intrínseca
+              de superación y autorrealización (Pirámide de Maslow citada por
+              López Caren).
+            </p>
+          </div>
+          <!-- Meta Impacto Social -->
+          <div
+            class="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300"
+          >
+            <h3
+              class="text-xl font-semibold text-gray-800 mb-3 flex items-center"
+            >
+              <span class="text-pink-600 mr-2">🌟</span> Impacto social
+            </h3>
+            <p class="text-base text-gray-700 mb-3">
+              Convertirse en mentor o formador, transmitiendo conocimientos a
+              nuevas generaciones.
+            </p>
+            <p class="text-sm text-gray-500 italic">
+              <span class="font-medium">Fundamento:</span> Motivación intrínseca
+              de trascendencia y motivación extrínseca de reconocimiento social
+              (Influencia en la transmisión de conocimiento).
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Representación Visual (Línea de Tiempo) -->
+      <section class="mb-16 md:mb-32">
+        <!-- Margen inferior de esta sección ajustado -->
+        <h2
+          class="text-3xl font-bold text-indigo-700 mb-8 text-center bg-indigo-100 p-3 rounded-lg shadow-md"
+        >
+          Representación visual
+        </h2>
+        <div class="relative timeline-visual-section w-full max-w-5xl mx-auto">
+          <!-- Línea de tiempo horizontal para desktop -->
+          <div class="hidden md:block timeline-horizontal-line">
+            <div class="timeline-point start"></div>
+            <div class="timeline-point short-term"></div>
+            <div class="timeline-point medium-term"></div>
+            <div class="timeline-point long-term"></div>
+          </div>
+
+          <!-- Tarjetas de la línea de tiempo para desktop -->
+          <div class="hidden md:flex timeline-cards-desktop">
+            <div class="timeline-card-item">
+              <div
+                class="bg-white p-4 rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300"
+              >
+                <h4 class="text-lg font-bold text-gray-800 mb-2">Año 0 ──►</h4>
+                <ul class="text-left text-gray-700 space-y-1 text-xs">
+                  <li>- Inicio del proyecto</li>
+                </ul>
+              </div>
+            </div>
+            <div class="timeline-card-item">
+              <div
+                class="bg-white p-4 rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300"
+              >
+                <h4 class="text-lg font-bold text-gray-800 mb-2">
+                  Corto plazo (0-2 años)
+                </h4>
+                <ul class="text-left text-gray-700 space-y-1 text-xs">
+                  <li>- Promedio alto (extrínseca)</li>
+                  <li>- Hábitos de estudio (intrínseca)</li>
+                  <li>- Actividades culturales (intrínseca)</li>
+                </ul>
+              </div>
+            </div>
+            <div class="timeline-card-item">
+              <div
+                class="bg-white p-4 rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300"
+              >
+                <h4 class="text-lg font-bold text-gray-800 mb-2">
+                  Mediano plazo (3-6 años)
+                </h4>
+                <ul class="text-left text-gray-700 space-y-1 text-xs">
+                  <li>- Título universitario/técnico (extrínseca)</li>
+                  <li>- Profundizar en un área de interés (intrínseca)</li>
+                  <li>- Proyectos comunitarios (intrínseca)</li>
+                </ul>
+              </div>
+            </div>
+            <div class="timeline-card-item">
+              <div
+                class="bg-white p-4 rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300"
+              >
+                <h4 class="text-lg font-bold text-gray-800 mb-2">
+                  Largo plazo (7+ años)
+                </h4>
+                <ul class="text-left text-gray-700 space-y-1 text-xs">
+                  <li>- Estabilidad y prestigio laboral (extrínseca)</li>
+                  <li>- Aprendizaje continuo (intrínseca)</li>
+                  <li>- Mentoría y transmisión de conocimiento (mixta)</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Línea de tiempo vertical para móviles (visible solo en pantallas pequeñas) -->
+          <div class="md:hidden relative h-auto min-h-[400px]">
+            <!-- Contenedor para la línea vertical y las tarjetas móviles -->
+            <div class="timeline-vertical-line h-full">
+              <div class="timeline-point start" style="top: 0"></div>
+              <div class="timeline-point short-term" style="top: 25%"></div>
+              <div class="timeline-point medium-term" style="top: 50%"></div>
+              <div class="timeline-point long-term" style="top: 75%"></div>
+            </div>
+
+            <div
+              class="flex flex-col justify-around h-full absolute top-0 left-0 w-full"
+            >
+              <!-- Card Año 0 (mobile) -->
+              <div class="timeline-card-item-mobile" style="top: 0%">
+                <div
+                  class="card-content bg-white p-4 rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300"
+                >
+                  <h4 class="text-lg font-bold text-gray-800 mb-2">
+                    Año 0 ──►
+                  </h4>
+                  <ul class="text-left text-gray-700 space-y-1 text-xs">
+                    <li>- Inicio del proyecto</li>
+                  </ul>
+                </div>
+              </div>
+              <!-- Card Corto plazo (mobile) -->
+              <div class="timeline-card-item-mobile" style="top: 25%">
+                <div
+                  class="card-content bg-white p-4 rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300"
+                >
+                  <h4 class="text-lg font-bold text-gray-800 mb-2">
+                    Corto plazo (0-2 años)
+                  </h4>
+                  <ul class="text-left text-gray-700 space-y-1 text-xs">
+                    <li>- Promedio alto (extrínseca)</li>
+                    <li>- Hábitos de estudio (intrínseca)</li>
+                    <li>- Actividades culturales (intrínseca)</li>
+                  </ul>
+                </div>
+              </div>
+              <!-- Card Mediano plazo (mobile) -->
+              <div class="timeline-card-item-mobile" style="top: 50%">
+                <div
+                  class="card-content bg-white p-4 rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300"
+                >
+                  <h4 class="text-lg font-bold text-gray-800 mb-2">
+                    Mediano plazo (3-6 años)
+                  </h4>
+                  <ul class="text-left text-gray-700 space-y-1 text-xs">
+                    <li>- Título universitario/técnico (extrínseca)</li>
+                    <li>- Profundizar en un área de interés (intrínseca)</li>
+                    <li>- Proyectos comunitarios (intrínseca)</li>
+                  </ul>
+                </div>
+              </div>
+              <!-- Card Largo plazo (mobile) -->
+              <div class="timeline-card-item-mobile" style="top: 75%">
+                <div
+                  class="card-content bg-white p-4 rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300"
+                >
+                  <h4 class="text-lg font-bold text-gray-800 mb-2">
+                    Largo plazo (7+ años)
+                  </h4>
+                  <ul class="text-left text-gray-700 space-y-1 text-xs">
+                    <li>- Estabilidad y prestigio laboral (extrínseca)</li>
+                    <li>- Aprendizaje continuo (intrínseca)</li>
+                    <li>- Mentoría y transmisión de conocimiento (mixta)</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer
+        class="text-center text-gray-500 text-s mt-12 p-4 bg-white rounded-lg shadow-md"
+      >
+        <p>Presentado por:</p>
+        <p>Andres Felipe Alban Diaz - 2025</p>
+      </footer>
+    </div>
+  </body>
+</html>
